@@ -78,12 +78,46 @@ cd ~/robot_ws && source install/setup.bash
 ros2 run nav2_map_server map_saver_cli -f ~/robot_ws/src/slam/robot_bringup/maps/<이름>
 ```
 
+### 엔코더 없이 조종, 지도 만들기 (임시)
+엔코더 선은 D0~D3에서 모두 뺀다 (반쯤 붙어 있으면 잡음이 이동으로 계산된다).
+본 펌웨어를 올리기 전에 `config.h`의 `LEFT_MOTOR_SIGN`, `RIGHT_MOTOR_SIGN`을 시험 스케치 `l`/`r` 결과로 맞춘다.
+모터는 속도 피드백 없이 세기만으로 돌고, 위치는 LiDAR 스캔 비교로만 맞춘다. **천천히** 조종한다
+(제자리 한 바퀴에 8초보다 빨리 돌면 지도가 틀어진다). 자율주행은 엔코더 없이는 안 된다.
+
+**터미널 1** (조종만 할 때는 `mode:=base`)
+```bash
+cd ~/robot_ws && source install/setup.bash
+ros2 launch robot_bringup robot.launch.py mode:=slam encoders:=false rviz:=true
+```
+**터미널 2**: 방향키를 누르는 동안만 이동
+```bash
+cd ~/robot_ws && source install/setup.bash
+ros2 run key_teleop key_teleop --ros-args -r key_vel:=cmd_vel -p forward_rate:=0.15 -p backward_rate:=0.15 -p rotation_rate:=0.8
+```
+**터미널 3**: 로봇이 느리거나 제자리에서 안 돌면 세기를 올린다 (기본 0.15, 소수점 필수). 너무 빠르면 내린다
+```bash
+cd ~/robot_ws && source install/setup.bash
+ros2 param set /robot_base kff 0.2
+```
+지도 저장은 위 "지도 만들기"의 터미널 3과 같다. 지도가 틀어지면 터미널 1을 `Ctrl+C`로 끄고 다시 시작한다.
+
 ### 자율주행
-조종 프로그램(`key_teleop`)은 끈다.
+조종 프로그램(`key_teleop`)은 끈다. 로봇은 **지도를 만들 때 출발한 자리에, 같은 방향으로** 놓고 켠다.
+
+**터미널 1**
 ```bash
 cd ~/robot_ws && source install/setup.bash
 ros2 launch robot_bringup robot.launch.py mode:=nav map:=$HOME/robot_ws/src/slam/robot_bringup/maps/<이름>.yaml
 ```
+**터미널 2**: 좌표로 이동. `go_to <x> <y> [도착 방향(도)]`
+```bash
+cd ~/robot_ws && source install/setup.bash
+ros2 run robot_bringup go_to 1.0 -0.5 90
+```
+- (0, 0) = 지도를 만들 때 출발한 위치. x = 그때 로봇의 앞(+), y = 왼쪽(+), 단위 m
+- 도착 방향: 0 = +x쪽, 90 = +y쪽, 180 = −x쪽, −90 = −y쪽. 생략하면 0
+- 끝나면 `도착`, `실패`, `취소됨` 중 하나가 나온다. `Ctrl+C`를 누르면 취소하고 로봇이 멈춘다
+- 지금 위치 보기: `ros2 run tf2_ros tf2_echo map base_link`
 
 ### 포트가 다를 때
 위 `robot.launch.py` 명령 끝에 붙인다.
@@ -148,6 +182,11 @@ ros2 launch robot_gazebo sim.launch.py rviz:=false
 conda deactivate 2>/dev/null; cd ~/robot_ws && source install/setup.bash
 ros2 launch robot_bringup navigation.launch.py use_sim_time:=true rviz:=true
 ```
+**터미널 3**: 좌표로 이동 (RViz 대신). 테스트 방에서는 x, y 모두 −1.8 ~ 1.8 안
+```bash
+conda deactivate 2>/dev/null; cd ~/robot_ws && source install/setup.bash
+ros2 run robot_bringup go_to -1.0 1.5 90
+```
 
 ### LiDAR를 노트북에 꽂아 확인
 **터미널 1**
@@ -164,7 +203,6 @@ ros2 launch robot_description description.launch.py rviz:=true
 ### 시험
 ```bash
 conda deactivate 2>/dev/null; cd ~/robot_ws
-(cd src/motor/robot_base && /usr/bin/python3 -m pytest test)
 ~/.local/bin/arduino-cli compile --fqbn arduino:avr:leonardo --warnings all src/motor/firmware/motor_bridge
 ```
 
@@ -196,25 +234,25 @@ conda deactivate 2>/dev/null; cd ~/robot_ws
    (−) ──────────────────────────────── MDD10A  POWER −
 
  LattePanda Alpha (32u4 핀 헤더)                Cytron MDD10A
-   D9  ──────────────────────────────────────── PWM1  ┐ 왼쪽 모터 채널
+   D9  ──────────────────────────────────────── PWM1  ┐ 오른쪽 모터 채널
    D4  ──────────────────────────────────────── DIR1  ┘ (M1A, M1B)
-   D10 ──────────────────────────────────────── PWM2  ┐ 오른쪽 모터 채널
+   D10 ──────────────────────────────────────── PWM2  ┐ 왼쪽 모터 채널
    D8  ──────────────────────────────────────── DIR2  ┘ (M2A, M2B)
    GND ──────────────────────────────────────── GND   ← 반드시 연결 (공통 접지)
 
  MDD10A 모터 출력                               모터
-   M1A ── 왼쪽 모터 +        M2A ── 오른쪽 모터 +
-   M1B ── 왼쪽 모터 −        M2B ── 오른쪽 모터 −
+   M1A ── 오른쪽 모터 +      M2A ── 왼쪽 모터 +
+   M1B ── 오른쪽 모터 −      M2B ── 왼쪽 모터 −
 
  LattePanda Alpha (32u4 핀 헤더)                엔코더 (모터 뒤쪽 홀 센서)
-   5V  ──────┬── 왼쪽 엔코더 VCC
-             └── 오른쪽 엔코더 VCC
-   GND ──────┬── 왼쪽 엔코더 GND
-             └── 오른쪽 엔코더 GND
-   D0  ───────── 왼쪽 엔코더 A
-   D1  ───────── 왼쪽 엔코더 B
-   D2  ───────── 오른쪽 엔코더 A
-   D3  ───────── 오른쪽 엔코더 B
+   5V  ──────┬── 오른쪽 엔코더 VCC
+             └── 왼쪽 엔코더 VCC
+   GND ──────┬── 오른쪽 엔코더 GND
+             └── 왼쪽 엔코더 GND
+   D0  ───────── 오른쪽 엔코더 A
+   D1  ───────── 오른쪽 엔코더 B
+   D2  ───────── 왼쪽 엔코더 A
+   D3  ───────── 왼쪽 엔코더 B
 
  LattePanda USB-A  ── RPLIDAR A1 (전용 USB 어댑터 보드 경유) → /dev/ttyUSB0
  LattePanda USB-C  ── PD 보조배터리 (모터 배터리와 따로)
@@ -223,15 +261,15 @@ conda deactivate 2>/dev/null; cd ~/robot_ws
 ### 핀 표 (LattePanda Alpha의 32u4 핀 헤더, 보드에 인쇄된 핀 이름 기준)
 | 32u4 핀 | 연결 | 용도 |
 |---|---|---|
-| D9 | MDD10A PWM1 | 왼쪽 모터 속도 (20kHz PWM) |
-| D4 | MDD10A DIR1 | 왼쪽 모터 방향 |
-| D10 | MDD10A PWM2 | 오른쪽 모터 속도 (20kHz PWM) |
-| D8 | MDD10A DIR2 | 오른쪽 모터 방향 |
+| D9 | MDD10A PWM1 | 오른쪽 모터 속도 (20kHz PWM) |
+| D4 | MDD10A DIR1 | 오른쪽 모터 방향 |
+| D10 | MDD10A PWM2 | 왼쪽 모터 속도 (20kHz PWM) |
+| D8 | MDD10A DIR2 | 왼쪽 모터 방향 |
 | GND | MDD10A GND (신호 단자) | 공통 접지. 없으면 모터가 제멋대로 돈다 |
-| D0 | 왼쪽 엔코더 A | 외부 인터럽트 |
-| D1 | 왼쪽 엔코더 B | 외부 인터럽트 |
-| D2 | 오른쪽 엔코더 A | 외부 인터럽트 |
-| D3 | 오른쪽 엔코더 B | 외부 인터럽트 |
+| D0 | 오른쪽 엔코더 A | 외부 인터럽트 |
+| D1 | 오른쪽 엔코더 B | 외부 인터럽트 |
+| D2 | 왼쪽 엔코더 A | 외부 인터럽트 |
+| D3 | 왼쪽 엔코더 B | 외부 인터럽트 |
 | 5V | 양쪽 엔코더 VCC | 엔코더 전원 (3.3~5V용. 12V 금지) |
 | GND | 양쪽 엔코더 GND | |
 
@@ -239,20 +277,20 @@ conda deactivate 2>/dev/null; cd ~/robot_ws
 - PWM은 D9/D10만 된다 (펌웨어가 Timer1을 20kHz로 직접 쓴다). 다른 핀으로 옮기지 않는다.
 
 ### 모터 선 (JGA25-370 엔코더 모터, 6가닥)
-흔히 쓰는 색 배치. **판매처 그림이나 라벨이 다르면 그쪽을 따른다.**
+색은 이 로봇의 모터 엔코더 기판 표기로 확인했다. **다른 모터를 쓰면 판매처 그림이나 라벨을 따른다.**
 
-| 흔한 색 | 기능 | 왼쪽 모터 | 오른쪽 모터 |
+| 색 | 기능 | 오른쪽 모터 (모터 1) | 왼쪽 모터 (모터 2) |
 |---|---|---|---|
-| 빨강 | 모터 + | MDD10A M1A | MDD10A M2A |
-| 흰색 | 모터 − | MDD10A M1B | MDD10A M2B |
+| 빨강 | 모터 (M1) | MDD10A M1A | MDD10A M2A |
+| 흰색 | 모터 (M2) | MDD10A M1B | MDD10A M2B |
 | 파랑 | 엔코더 VCC | LattePanda 5V | LattePanda 5V |
 | 검정 | 엔코더 GND | LattePanda GND | LattePanda GND |
-| 노랑 | 엔코더 A (C1) | D0 | D2 |
-| 초록 | 엔코더 B (C2) | D1 | D3 |
+| 노랑 | 엔코더 A | D0 | D2 |
+| 초록 | 엔코더 B | D1 | D3 |
 
 - **모터 선(빨강/흰색)과 엔코더 전원선을 바꿔 꽂으면 엔코더에 모터 전압이 걸려 망가진다.** 꽂기 전에 한 번 더 확인한다.
 - 모터 +/−나 엔코더 A/B를 반대로 꽂는 것은 괜찮다. `motor_encoder_test`로 확인한 뒤 `src/motor/firmware/motor_bridge/config.h`의 `*_MOTOR_SIGN`, `*_ENC_SIGN`(+1 또는 −1)으로 맞춘다.
-- 왼쪽/오른쪽이 바뀐 것(왼쪽 모터가 M2에 연결 등)은 부호로 못 맞춘다. 선을 다시 꽂는다.
+- 왼쪽/오른쪽이 바뀐 것은 부호로 못 맞춘다. `config.h`의 `LEFT_*_PIN`과 `RIGHT_*_PIN`을 서로 바꾸거나 선을 다시 꽂는다.
 
 ### 전원
 - MDD10A는 **역극성 보호가 없다.** 배터리 +/−를 반대로 꽂으면 바로 망가진다. 연결 전에 멀티미터로 극성을 확인한다.

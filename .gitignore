@@ -2,6 +2,10 @@
 *.md
 !/README.md
 
+# 노트북 개발용 (LattePanda에는 올리지 않음): 단위 테스트, CAD 원본
+src/motor/robot_base/test/
+docs/cad/
+
 # colcon 빌드 결과: 절대경로가 박혀 있어서 각 컴퓨터에서 다시 빌드한다.
 # 맨 앞 /는 워크스페이스 최상위만 뜻한다 (하위 폴더의 build, log 같은 이름은 무시하지 않음).
 /build/

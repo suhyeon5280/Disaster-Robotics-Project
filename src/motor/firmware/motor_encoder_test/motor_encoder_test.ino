@@ -11,14 +11,16 @@
 // 그 외 글자는 안전을 위해 모터를 정지시킨다.
 
 // ---- 핀 배치 (motor_bridge/config.h와 같게) ----
-const uint8_t LEFT_PWM_PIN = 9;
-const uint8_t LEFT_DIR_PIN = 4;
-const uint8_t LEFT_ENC_A_PIN = 0;
-const uint8_t LEFT_ENC_B_PIN = 1;
-const uint8_t RIGHT_PWM_PIN = 10;
-const uint8_t RIGHT_DIR_PIN = 8;
-const uint8_t RIGHT_ENC_A_PIN = 2;
-const uint8_t RIGHT_ENC_B_PIN = 3;
+// 왼쪽/오른쪽은 로봇 뒤(LiDAR 모터가 튀어나온 쪽)에서 앞을 보고 정한다.
+// 왼쪽 = MDD10A M2A/M2B 모터, 오른쪽 = M1A/M1B 모터.
+const uint8_t LEFT_PWM_PIN = 10;
+const uint8_t LEFT_DIR_PIN = 8;
+const uint8_t LEFT_ENC_A_PIN = 2;
+const uint8_t LEFT_ENC_B_PIN = 3;
+const uint8_t RIGHT_PWM_PIN = 9;
+const uint8_t RIGHT_DIR_PIN = 4;
+const uint8_t RIGHT_ENC_A_PIN = 0;
+const uint8_t RIGHT_ENC_B_PIN = 1;
 
 // ---- 테스트 설정 ----
 const unsigned long SERIAL_BAUD = 115200;

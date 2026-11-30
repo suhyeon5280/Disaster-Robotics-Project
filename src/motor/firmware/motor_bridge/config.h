@@ -6,20 +6,22 @@
 #include <stdint.h>
 
 // ---- 핀 배치 ----
-const uint8_t LEFT_PWM_PIN = 9;    // Timer1 OC1A
-const uint8_t LEFT_DIR_PIN = 4;
-const uint8_t LEFT_ENC_A_PIN = 0;
-const uint8_t LEFT_ENC_B_PIN = 1;
-const uint8_t RIGHT_PWM_PIN = 10;  // Timer1 OC1B
-const uint8_t RIGHT_DIR_PIN = 8;
-const uint8_t RIGHT_ENC_A_PIN = 2;
-const uint8_t RIGHT_ENC_B_PIN = 3;
+// 왼쪽/오른쪽은 로봇 뒤(LiDAR 모터가 튀어나온 쪽)에서 앞을 보고 정한다.
+// 왼쪽 바퀴 = MDD10A M2A/M2B 모터 (PWM2, DIR2), 오른쪽 바퀴 = M1A/M1B 모터 (PWM1, DIR1).
+const uint8_t LEFT_PWM_PIN = 10;   // Timer1 OC1B → MDD10A PWM2
+const uint8_t LEFT_DIR_PIN = 8;    // MDD10A DIR2
+const uint8_t LEFT_ENC_A_PIN = 2;
+const uint8_t LEFT_ENC_B_PIN = 3;
+const uint8_t RIGHT_PWM_PIN = 9;   // Timer1 OC1A → MDD10A PWM1
+const uint8_t RIGHT_DIR_PIN = 4;   // MDD10A DIR1
+const uint8_t RIGHT_ENC_A_PIN = 0;
+const uint8_t RIGHT_ENC_B_PIN = 1;
 
-// ---- 부호: motor_encoder_test 결과로 수정한다 (TBD) ----
+// ---- 부호: motor_encoder_test 결과로 정한다 ----
 // MOTOR_SIGN: DIR=HIGH일 때 바퀴가 로봇 전진 방향으로 돌면 +1, 후진 방향이면 -1
-// ENC_SIGN: 바퀴를 전진 방향으로 돌릴 때 카운트가 늘면 +1, 줄면 -1
-const int8_t LEFT_MOTOR_SIGN = 1;
-const int8_t RIGHT_MOTOR_SIGN = 1;
+// ENC_SIGN: 바퀴를 전진 방향으로 돌릴 때 카운트가 늘면 +1, 줄면 -1 (엔코더 연결 후 확인, 지금은 임시값)
+const int8_t LEFT_MOTOR_SIGN = -1;   // 확인함: DIR=HIGH에서 왼쪽 바퀴 후진
+const int8_t RIGHT_MOTOR_SIGN = 1;   // 확인함: DIR=HIGH에서 오른쪽 바퀴 전진
 const int8_t LEFT_ENC_SIGN = 1;
 const int8_t RIGHT_ENC_SIGN = 1;
 
