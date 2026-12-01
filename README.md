@@ -94,10 +94,10 @@ ros2 launch robot_bringup robot.launch.py mode:=slam encoders:=false rviz:=true
 cd ~/robot_ws && source install/setup.bash
 ros2 run key_teleop key_teleop --ros-args -r key_vel:=cmd_vel -p forward_rate:=0.15 -p backward_rate:=0.15 -p rotation_rate:=0.8
 ```
-**터미널 3**: 로봇이 느리거나 제자리에서 안 돌면 세기를 올린다 (기본 0.15, 소수점 필수). 너무 빠르면 내린다
+**터미널 3**: 로봇이 느리거나 제자리에서 안 돌면 세기를 올린다 (기본 0.075, 소수점 필수). 너무 빠르면 내린다
 ```bash
 cd ~/robot_ws && source install/setup.bash
-ros2 param set /robot_base kff 0.2
+ros2 param set /robot_base kff 0.1
 ```
 지도 저장은 위 "지도 만들기"의 터미널 3과 같다. 지도가 틀어지면 터미널 1을 `Ctrl+C`로 끄고 다시 시작한다.
 

@@ -7,8 +7,8 @@ robot_base:
     # 로봇 치수. 실측으로 바꾸면 robot_description의 robot.urdf.xacro도 같이 고친다.
     wheel_radius_m: 0.0335          # CAD 값 (바퀴 지름 67mm). 오도메트리 보정으로 확정
     wheel_base_m: 0.178             # CAD 값 (두 바퀴 중심 사이). 오도메트리 보정으로 확정
-    left_ticks_per_rev: 1000.0      # 임시값. motor_encoder_test로 실측 (이론값 44 × 감속비)
-    right_ticks_per_rev: 1000.0     # 임시값
+    left_ticks_per_rev: 1980.0      # 이론값 44 × 감속비 45. 실측 8바퀴 15612 (≈1952/바퀴, 손 측정)
+    right_ticks_per_rev: 1980.0     # 실측 10바퀴 19770, 11바퀴 21721 (≈1976/바퀴). 이론값 44 × 감속비 45 = 1980과 0.2% 차이
     max_wheel_speed_mps: 0.35       # 이론 최대 0.46 (130rpm × π × 0.067m)에서 PID 여유분을 남김
 
     # 펌웨어 바퀴 속도 제어 게인 (듀티 ±255 기준). 시작할 때 G 메시지로 보낸다.

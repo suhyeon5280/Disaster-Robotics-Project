@@ -6,7 +6,8 @@ encoders:=false  엔코더를 연결하지 않고 조종만 할 때.
   펌웨어의 속도 피드백(kp, ki)을 0으로 끄고, 목표 속도에 비례한 세기(kff × 목표 tick/s)로만 돌린다.
   엔코더가 없는데 피드백을 켜 두면 측정 속도가 계속 0이라 출력이 최대까지 올라간다.
   이때 /odom과 TF odom→base_link는 움직이지 않는다 (엔코더 tick이 변하지 않으므로).
-  세기 계수는 open_loop_kff 인자로 주고, 실행 중에는 ros2 param set /robot_base kff 0.2 로 바꾼다.
+  세기 계수는 open_loop_kff 인자로 주고, 실행 중에는 ros2 param set /robot_base kff 0.1 로 바꾼다.
+  기본 0.075: tick/rev 1980 기준 무부하 최대(듀티 255, 0.46 m/s) 비례값 약 0.06에 정지 마찰 여유를 더했다.
 """
 
 import os
@@ -55,7 +56,7 @@ def generate_launch_description() -> LaunchDescription:
             description='엔코더 연결 여부. false면 속도 피드백을 끄고 세기만으로 돌린다',
         ),
         DeclareLaunchArgument(
-            'open_loop_kff', default_value='0.15',
+            'open_loop_kff', default_value='0.075',
             description='encoders:=false 일 때 세기 계수 (듀티 = kff × 목표 tick/s). '
                         '로봇이 느리거나 제자리 회전이 안 되면 올린다',
         ),

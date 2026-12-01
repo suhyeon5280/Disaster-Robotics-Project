@@ -19,11 +19,11 @@ const uint8_t RIGHT_ENC_B_PIN = 1;
 
 // ---- 부호: motor_encoder_test 결과로 정한다 ----
 // MOTOR_SIGN: DIR=HIGH일 때 바퀴가 로봇 전진 방향으로 돌면 +1, 후진 방향이면 -1
-// ENC_SIGN: 바퀴를 전진 방향으로 돌릴 때 카운트가 늘면 +1, 줄면 -1 (엔코더 연결 후 확인, 지금은 임시값)
+// ENC_SIGN: 바퀴를 전진 방향으로 돌릴 때 카운트가 늘면 +1, 줄면 -1
 const int8_t LEFT_MOTOR_SIGN = -1;   // 확인함: DIR=HIGH에서 왼쪽 바퀴 후진
 const int8_t RIGHT_MOTOR_SIGN = 1;   // 확인함: DIR=HIGH에서 오른쪽 바퀴 전진
-const int8_t LEFT_ENC_SIGN = 1;
-const int8_t RIGHT_ENC_SIGN = 1;
+const int8_t LEFT_ENC_SIGN = -1;    // 확인함: 왼쪽 바퀴를 손으로 전진시키면 카운트 감소
+const int8_t RIGHT_ENC_SIGN = 1;    // 확인함: 오른쪽 바퀴를 손으로 전진시키면 카운트 증가
 
 // ---- 시리얼 프로토콜 ----
 const unsigned long SERIAL_BAUD = 115200;
