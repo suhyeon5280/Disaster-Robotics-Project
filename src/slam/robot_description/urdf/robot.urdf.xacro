@@ -19,9 +19,11 @@
   <xacro:property name="caster_radius" value="0.0073"/>
   <!-- 구동 바퀴가 항상 바닥을 잡도록 캐스터 충돌체를 바닥에서 띄운다 (실물에도 권장하는 설계) -->
   <xacro:property name="caster_clearance" value="0.001"/>
-  <!-- RPLIDAR A1 헤드 중간 높이. 실물 스캔 높이와 0° 방향은 하드웨어 확인 때 맞춘다. -->
+  <!-- RPLIDAR A1 헤드 중간 높이 (CAD 추정) -->
   <xacro:property name="laser_z" value="0.160"/>
-  <xacro:property name="laser_yaw" value="0.0"/>
+  <!-- rplidar_ros가 내는 스캔의 x축(0°)은 LiDAR 모터 쪽(로봇 뒤)을 향한다.
+       실물 확인: 0으로 두면 앞의 물체가 RViz에서 뒤에 보였다. 그래서 180° 돌린다. -->
+  <xacro:property name="laser_yaw" value="${pi}"/>
   <xacro:property name="cad_axle_height" value="0.02475"/>   <!-- CAD 원점에서 바퀴 축까지 -->
 
   <!-- 충돌용 차체 상자: CAD 바닥판 아래면부터 LiDAR 꼭대기까지 -->
